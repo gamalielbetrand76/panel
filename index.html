@@ -1,0 +1,623 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BR MODS</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #1a237e 0%, #283593 50%, #3949ab 100%);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            padding: 20px;
+        }
+        
+        /* Loading Screen */
+        #loading-screen {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, #1a237e 0%, #283593 50%, #3949ab 100%);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+            transition: opacity 0.5s;
+        }
+        
+        .loading-logo {
+            width: 120px;
+            height: 120px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #42a5f5, #1976d2);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            margin-bottom: 30px;
+            box-shadow: 0 0 30px rgba(66, 165, 245, 0.7);
+            animation: pulse 2s infinite;
+        }
+        
+        .loading-logo span {
+            font-size: 2.5rem;
+            font-weight: bold;
+            color: white;
+        }
+        
+        .loading-title {
+            font-size: 3.5rem;
+            font-weight: bold;
+            color: #bbdefb;
+            margin-bottom: 20px;
+            text-shadow: 0 0 15px rgba(187, 222, 251, 0.8);
+        }
+        
+        .loading-bar {
+            width: 300px;
+            height: 10px;
+            background-color: rgba(255, 255, 255, 0.2);
+            border-radius: 5px;
+            overflow: hidden;
+            margin-top: 20px;
+        }
+        
+        .loading-progress {
+            height: 100%;
+            width: 0%;
+            background: linear-gradient(90deg, #42a5f5, #bbdefb);
+            border-radius: 5px;
+            transition: width 5s linear;
+        }
+        
+        @keyframes pulse {
+            0% { transform: scale(1); box-shadow: 0 0 30px rgba(66, 165, 245, 0.7); }
+            50% { transform: scale(1.05); box-shadow: 0 0 40px rgba(66, 165, 245, 0.9); }
+            100% { transform: scale(1); box-shadow: 0 0 30px rgba(66, 165, 245, 0.7); }
+        }
+        
+        /* Main Content */
+        #main-content {
+            display: none;
+            width: 100%;
+            max-width: 800px;
+            text-align: center;
+        }
+        
+        .header {
+            margin-bottom: 40px;
+        }
+        
+        .logo {
+            width: 100px;
+            height: 100px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #42a5f5, #1976d2);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            margin: 0 auto 20px;
+            box-shadow: 0 0 20px rgba(66, 165, 245, 0.7);
+        }
+        
+        .logo span {
+            font-size: 2rem;
+            font-weight: bold;
+            color: white;
+        }
+        
+        h1 {
+            font-size: 3rem;
+            color: #bbdefb;
+            margin-bottom: 10px;
+            text-shadow: 0 0 10px rgba(187, 222, 251, 0.8);
+        }
+        
+        .subtitle {
+            font-size: 1.2rem;
+            color: #90caf9;
+            margin-bottom: 30px;
+        }
+        
+        /* Panel Container */
+        .panel-container {
+            background: rgba(30, 40, 120, 0.8);
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 15px 30px rgba(0, 0, 0, 0.3);
+            border: 1px solid rgba(66, 165, 245, 0.3);
+            margin-bottom: 30px;
+            backdrop-filter: blur(10px);
+        }
+        
+        .panel-title {
+            font-size: 1.8rem;
+            margin-bottom: 25px;
+            color: #bbdefb;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+        }
+        
+        .panel-title i {
+            color: #42a5f5;
+        }
+        
+        .input-group {
+            margin-bottom: 25px;
+            text-align: left;
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 8px;
+            color: #bbdefb;
+            font-weight: 600;
+        }
+        
+        .password-input {
+            width: 100%;
+            padding: 15px;
+            background: rgba(0, 0, 0, 0.3);
+            border: 2px solid #42a5f5;
+            border-radius: 10px;
+            color: white;
+            font-size: 1.1rem;
+            transition: all 0.3s;
+        }
+        
+        .password-input:focus {
+            outline: none;
+            border-color: #bbdefb;
+            box-shadow: 0 0 15px rgba(66, 165, 245, 0.5);
+        }
+        
+        .error-message {
+            color: #ff6b6b;
+            margin-top: 10px;
+            font-size: 0.9rem;
+            min-height: 20px;
+            display: none;
+        }
+        
+        /* Button Styles */
+        .btn {
+            display: inline-block;
+            padding: 16px 40px;
+            font-size: 1.2rem;
+            font-weight: bold;
+            border: none;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: all 0.3s;
+            text-decoration: none;
+            text-align: center;
+            margin: 10px 5px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+        }
+        
+        .btn-primary {
+            background: linear-gradient(135deg, #42a5f5, #1976d2);
+            color: white;
+        }
+        
+        .btn-primary:hover {
+            background: linear-gradient(135deg, #1976d2, #42a5f5);
+            transform: translateY(-3px);
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.3);
+        }
+        
+        .btn-secondary {
+            background: linear-gradient(135deg, #78909c, #546e7a);
+            color: white;
+        }
+        
+        .btn-secondary:hover {
+            background: linear-gradient(135deg, #546e7a, #78909c);
+            transform: translateY(-3px);
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.3);
+        }
+        
+        .btn-success {
+            background: linear-gradient(135deg, #66bb6a, #43a047);
+            color: white;
+        }
+        
+        .btn-success:hover {
+            background: linear-gradient(135deg, #43a047, #66bb6a);
+            transform: translateY(-3px);
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.3);
+        }
+        
+        .btn-danger {
+            background: linear-gradient(135deg, #ef5350, #e53935);
+            color: white;
+        }
+        
+        .btn-danger:hover {
+            background: linear-gradient(135deg, #e53935, #ef5350);
+            transform: translateY(-3px);
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.3);
+        }
+        
+        .btn-small {
+            padding: 10px 20px;
+            font-size: 1rem;
+        }
+        
+        /* Switch Container */
+        .switch-container {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 15px;
+            margin: 25px 0;
+        }
+        
+        .switch-label {
+            font-size: 1.3rem;
+            color: #bbdefb;
+            font-weight: bold;
+        }
+        
+        .switch {
+            position: relative;
+            display: inline-block;
+            width: 80px;
+            height: 40px;
+        }
+        
+        .switch input {
+            opacity: 0;
+            width: 0;
+            height: 0;
+        }
+        
+        .slider {
+            position: absolute;
+            cursor: pointer;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-color: #546e7a;
+            transition: .4s;
+            border-radius: 40px;
+        }
+        
+        .slider:before {
+            position: absolute;
+            content: "";
+            height: 32px;
+            width: 32px;
+            left: 4px;
+            bottom: 4px;
+            background-color: white;
+            transition: .4s;
+            border-radius: 50%;
+        }
+        
+        input:checked + .slider {
+            background: linear-gradient(135deg, #42a5f5, #1976d2);
+        }
+        
+        input:checked + .slider:before {
+            transform: translateX(40px);
+        }
+        
+        /* Panel Status */
+        .panel-status {
+            margin-top: 30px;
+            padding: 20px;
+            background: rgba(0, 0, 0, 0.2);
+            border-radius: 15px;
+            border-left: 5px solid #42a5f5;
+        }
+        
+        .status-text {
+            font-size: 1.3rem;
+            color: #bbdefb;
+        }
+        
+        .status-active {
+            color: #66bb6a;
+            font-weight: bold;
+        }
+        
+        .status-inactive {
+            color: #ef5350;
+            font-weight: bold;
+        }
+        
+        /* Footer */
+        .footer {
+            margin-top: 40px;
+            color: #90caf9;
+            font-size: 0.9rem;
+        }
+        
+        /* Responsive */
+        @media (max-width: 768px) {
+            .loading-title, h1 {
+                font-size: 2.5rem;
+            }
+            
+            .panel-container {
+                padding: 20px;
+            }
+            
+            .btn {
+                padding: 14px 30px;
+                font-size: 1.1rem;
+            }
+        }
+        
+        @media (max-width: 480px) {
+            .loading-title, h1 {
+                font-size: 2rem;
+            }
+            
+            .panel-container {
+                padding: 15px;
+            }
+            
+            .btn {
+                display: block;
+                width: 100%;
+                margin: 10px 0;
+            }
+            
+            .switch-container {
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Loading Screen -->
+    <div id="loading-screen">
+        <div class="loading-logo">
+            <span>BR</span>
+        </div>
+        <h1 class="loading-title">BR MODS</h1>
+        <div class="loading-bar">
+            <div class="loading-progress" id="loading-progress"></div>
+        </div>
+    </div>
+    
+    <!-- Main Content -->
+    <div id="main-content">
+        <div class="header">
+            <div class="logo">
+                <span>BR</span>
+            </div>
+            <h1>BR MODS</h1>
+            <p class="subtitle">Panel Kontrol Modifikasi Premium</p>
+        </div>
+        
+        <div class="panel-container">
+            <h2 class="panel-title">
+                <i class="fas fa-key"></i> Masukkan Kunci Sandi
+            </h2>
+            
+            <div class="input-group">
+                <label for="password">Kunci Sandi:</label>
+                <input type="password" id="password" class="password-input" placeholder="Masukkan kunci sandi untuk mengakses panel">
+                <div class="error-message" id="error-message">Kunci sandi salah. Silakan coba lagi.</div>
+            </div>
+            
+            <button id="use-panel-btn" class="btn btn-primary">
+                <i class="fas fa-play-circle"></i> Gunakan Panel
+            </button>
+            
+            <a href="https://wa.me/6288279474993?text=min+saya+ingin+membeli+kunci+sandi+panel+tolong+respon+terimakasih" target="_blank" class="btn btn-secondary">
+                <i class="fab fa-whatsapp"></i> Dapatkan Kunci Sandi
+            </a>
+        </div>
+        
+        <div class="panel-container" id="panel-control" style="display: none;">
+            <h2 class="panel-title">
+                <i class="fas fa-sliders-h"></i> Kontrol Panel
+            </h2>
+            
+            <div class="switch-container">
+                <span class="switch-label">Panel OFF</span>
+                <label class="switch">
+                    <input type="checkbox" id="toggle-switch">
+                    <span class="slider"></span>
+                </label>
+                <span class="switch-label">Panel ON</span>
+            </div>
+            
+            <div class="panel-status">
+                <p class="status-text">Status Panel: <span id="panel-status-text" class="status-inactive">TIDAK AKTIF</span></p>
+            </div>
+            
+            <button id="reset-btn" class="btn btn-danger btn-small">
+                <i class="fas fa-redo"></i> Reset Panel
+            </button>
+        </div>
+        
+        <div class="footer">
+            <p>© 2023 BR MODS. Hak Cipta Dilindungi.</p>
+            <p>Panel ini hanya untuk penggunaan resmi.</p>
+        </div>
+    </div>
+
+    <script>
+        // Loading Screen
+        document.addEventListener('DOMContentLoaded', function() {
+            const loadingScreen = document.getElementById('loading-screen');
+            const mainContent = document.getElementById('main-content');
+            const loadingProgress = document.getElementById('loading-progress');
+            
+            // Animate loading progress bar
+            loadingProgress.style.width = '100%';
+            
+            // Hide loading screen after 5 seconds and show main content
+            setTimeout(function() {
+                loadingScreen.style.opacity = '0';
+                setTimeout(function() {
+                    loadingScreen.style.display = 'none';
+                    mainContent.style.display = 'block';
+                }, 500);
+            }, 5000);
+            
+            // Password validation
+            const passwordInput = document.getElementById('password');
+            const usePanelBtn = document.getElementById('use-panel-btn');
+            const errorMessage = document.getElementById('error-message');
+            const panelControl = document.getElementById('panel-control');
+            
+            // Correct password
+            const correctPassword = "money";
+            
+            usePanelBtn.addEventListener('click', function() {
+                const enteredPassword = passwordInput.value.trim();
+                
+                if (enteredPassword === correctPassword) {
+                    // Hide error message if shown
+                    errorMessage.style.display = 'none';
+                    
+                    // Show panel control
+                    panelControl.style.display = 'block';
+                    
+                    // Scroll to panel control
+                    panelControl.scrollIntoView({ behavior: 'smooth' });
+                    
+                    // Change button text
+                    usePanelBtn.innerHTML = '<i class="fas fa-check-circle"></i> Panel Terbuka';
+                    usePanelBtn.classList.remove('btn-primary');
+                    usePanelBtn.classList.add('btn-success');
+                    usePanelBtn.disabled = true;
+                    
+                    // Clear password field
+                    passwordInput.value = '';
+                } else {
+                    // Show error message
+                    errorMessage.style.display = 'block';
+                    
+                    // Shake animation for error
+                    passwordInput.style.animation = 'none';
+                    setTimeout(() => {
+                        passwordInput.style.animation = 'shake 0.5s';
+                    }, 10);
+                    
+                    // Clear password field
+                    passwordInput.value = '';
+                    passwordInput.focus();
+                }
+            });
+            
+            // Toggle switch functionality
+            const toggleSwitch = document.getElementById('toggle-switch');
+            const panelStatusText = document.getElementById('panel-status-text');
+            
+            toggleSwitch.addEventListener('change', function() {
+                if (toggleSwitch.checked) {
+                    panelStatusText.textContent = 'AKTIF';
+                    panelStatusText.className = 'status-active';
+                    
+                    // Show success message
+                    showNotification('Panel berhasil diaktifkan!', 'success');
+                } else {
+                    panelStatusText.textContent = 'TIDAK AKTIF';
+                    panelStatusText.className = 'status-inactive';
+                    
+                    // Show info message
+                    showNotification('Panel dinonaktifkan.', 'info');
+                }
+            });
+            
+            // Reset button functionality
+            const resetBtn = document.getElementById('reset-btn');
+            
+            resetBtn.addEventListener('click', function() {
+                // Reset toggle switch
+                toggleSwitch.checked = false;
+                panelStatusText.textContent = 'TIDAK AKTIF';
+                panelStatusText.className = 'status-inactive';
+                
+                // Reset password section
+                usePanelBtn.innerHTML = '<i class="fas fa-play-circle"></i> Gunakan Panel';
+                usePanelBtn.classList.remove('btn-success');
+                usePanelBtn.classList.add('btn-primary');
+                usePanelBtn.disabled = false;
+                
+                // Hide panel control
+                panelControl.style.display = 'none';
+                
+                // Show success message
+                showNotification('Panel berhasil direset!', 'success');
+                
+                // Scroll to top
+                document.querySelector('.header').scrollIntoView({ behavior: 'smooth' });
+            });
+            
+            // Function to show notification
+            function showNotification(message, type) {
+                // Create notification element
+                const notification = document.createElement('div');
+                notification.textContent = message;
+                notification.style.cssText = `
+                    position: fixed;
+                    top: 20px;
+                    right: 20px;
+                    padding: 15px 25px;
+                    background: ${type === 'success' ? 'linear-gradient(135deg, #66bb6a, #43a047)' : 'linear-gradient(135deg, #42a5f5, #1976d2)'};
+                    color: white;
+                    border-radius: 10px;
+                    box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+                    z-index: 1000;
+                    font-weight: bold;
+                    animation: slideIn 0.5s, fadeOut 0.5s 2.5s;
+                `;
+                
+                // Add to body
+                document.body.appendChild(notification);
+                
+                // Remove after 3 seconds
+                setTimeout(() => {
+                    notification.remove();
+                }, 3000);
+            }
+            
+            // Add CSS for shake animation
+            const style = document.createElement('style');
+            style.textContent = `
+                @keyframes shake {
+                    0%, 100% {transform: translateX(0);}
+                    10%, 30%, 50%, 70%, 90% {transform: translateX(-5px);}
+                    20%, 40%, 60%, 80% {transform: translateX(5px);}
+                }
+                
+                @keyframes slideIn {
+                    from {transform: translateX(100%); opacity: 0;}
+                    to {transform: translateX(0); opacity: 1;}
+                }
+                
+                @keyframes fadeOut {
+                    from {opacity: 1;}
+                    to {opacity: 0;}
+                }
+            `;
+            document.head.appendChild(style);
+        });
+    </script>
+</body>
+</html>
