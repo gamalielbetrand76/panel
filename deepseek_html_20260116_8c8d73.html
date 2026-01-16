@@ -1,0 +1,2352 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Go Fox - Platform Penghasilan Online</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        /* Reset dan variabel warna */
+        :root {
+            --primary: #6a11cb;
+            --primary-dark: #4d0a9e;
+            --primary-light: #8a2be2;
+            --secondary: #a855f7;
+            --secondary-light: #c084fc;
+            --accent: #e9d5ff;
+            --text: #2d1060;
+            --text-light: #f3e8ff;
+            --white: #ffffff;
+            --gray: #d8b4fe;
+            --success: #10b981;
+            --warning: #f59e0b;
+            --danger: #ef4444;
+            --shadow: rgba(106, 17, 203, 0.15);
+            --transparent-bg: rgba(168, 85, 247, 0.1);
+        }
+
+        [data-theme="dark"] {
+            --primary: #7c3aed;
+            --primary-dark: #5b21b6;
+            --primary-light: #8b5cf6;
+            --secondary: #9333ea;
+            --secondary-light: #a78bfa;
+            --accent: #4c1d95;
+            --text: #f3e8ff;
+            --text-light: #ddd6fe;
+            --white: #1e1b2e;
+            --gray: #3e3a5e;
+            --success: #34d399;
+            --warning: #fbbf24;
+            --danger: #f87171;
+            --shadow: rgba(124, 58, 237, 0.2);
+            --transparent-bg: rgba(124, 58, 237, 0.15);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+            color: var(--text);
+            min-height: 100vh;
+            overflow-x: hidden;
+            transition: background 0.3s ease;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        /* Halaman Login/Register */
+        .login-container {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .login-box {
+            background-color: var(--white);
+            border-radius: 20px;
+            padding: 40px;
+            width: 100%;
+            max-width: 450px;
+            box-shadow: 0 15px 35px var(--shadow);
+            border: 1px solid var(--accent);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .login-box::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 5px;
+            background: linear-gradient(90deg, var(--primary), var(--secondary));
+        }
+
+        .app-title {
+            text-align: center;
+            color: var(--primary);
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+            font-weight: 800;
+        }
+
+        .app-subtitle {
+            text-align: center;
+            color: var(--secondary);
+            margin-bottom: 30px;
+            font-size: 1rem;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-label {
+            display: block;
+            margin-bottom: 8px;
+            color: var(--text);
+            font-weight: 600;
+        }
+
+        .form-input {
+            width: 100%;
+            padding: 14px 18px;
+            border: 2px solid var(--gray);
+            border-radius: 12px;
+            font-size: 16px;
+            background-color: var(--white);
+            color: var(--text);
+            transition: all 0.3s;
+        }
+
+        .form-input:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px var(--shadow);
+        }
+
+        .btn {
+            display: block;
+            width: 100%;
+            padding: 16px;
+            border: none;
+            border-radius: 12px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            text-align: center;
+        }
+
+        .btn-primary {
+            background: linear-gradient(90deg, var(--primary), var(--secondary));
+            color: white;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 7px 14px var(--shadow);
+        }
+
+        .btn-secondary {
+            background-color: transparent;
+            color: var(--primary);
+            border: 2px solid var(--primary);
+        }
+
+        .btn-secondary:hover {
+            background-color: var(--accent);
+        }
+
+        .separator {
+            text-align: center;
+            margin: 25px 0;
+            position: relative;
+            color: var(--secondary);
+        }
+
+        .separator::before {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 0;
+            width: 45%;
+            height: 1px;
+            background-color: var(--gray);
+        }
+
+        .separator::after {
+            content: '';
+            position: absolute;
+            top: 50%;
+            right: 0;
+            width: 45%;
+            height: 1px;
+            background-color: var(--gray);
+        }
+
+        /* Halaman Utama */
+        .page {
+            display: none;
+            animation: fadeIn 0.5s;
+        }
+
+        .page.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Header */
+        .header {
+            background-color: var(--white);
+            border-radius: 15px;
+            padding: 15px 20px;
+            margin-bottom: 20px;
+            box-shadow: 0 5px 15px var(--shadow);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .header-title {
+            font-size: 1.8rem;
+            font-weight: 700;
+            color: var(--primary);
+        }
+
+        .menu-btn {
+            background: none;
+            border: none;
+            font-size: 1.8rem;
+            color: var(--primary);
+            cursor: pointer;
+            padding: 5px;
+        }
+
+        .online-counter {
+            background-color: var(--transparent-bg);
+            border-radius: 10px;
+            padding: 8px 15px;
+            font-size: 0.9rem;
+            color: var(--text);
+            text-align: center;
+            margin-top: 10px;
+            display: inline-block;
+        }
+
+        /* Floating CS Button */
+        .floating-cs {
+            position: fixed;
+            bottom: 90px;
+            right: 20px;
+            background: linear-gradient(90deg, var(--primary), var(--secondary));
+            color: white;
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 1.8rem;
+            box-shadow: 0 5px 15px var(--shadow);
+            z-index: 100;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .floating-cs:hover {
+            transform: scale(1.1);
+        }
+
+        /* Bottom Navigation */
+        .bottom-nav {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            background-color: var(--white);
+            border-top-left-radius: 20px;
+            border-top-right-radius: 20px;
+            box-shadow: 0 -5px 15px var(--shadow);
+            display: flex;
+            justify-content: space-around;
+            padding: 15px 0;
+            z-index: 1000;
+        }
+
+        .nav-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            color: var(--text);
+            text-decoration: none;
+            font-size: 0.8rem;
+            transition: all 0.3s;
+            padding: 5px 10px;
+            border-radius: 10px;
+        }
+
+        .nav-item i {
+            font-size: 1.4rem;
+            margin-bottom: 5px;
+        }
+
+        .nav-item.active {
+            color: var(--primary);
+            background-color: var(--accent);
+        }
+
+        .nav-item:hover {
+            color: var(--primary);
+        }
+
+        /* Card */
+        .card {
+            background-color: var(--white);
+            border-radius: 15px;
+            padding: 20px;
+            margin-bottom: 20px;
+            box-shadow: 0 5px 15px var(--shadow);
+            border: 1px solid var(--accent);
+        }
+
+        .card-title {
+            font-size: 1.4rem;
+            margin-bottom: 15px;
+            color: var(--primary);
+            font-weight: 700;
+        }
+
+        /* Menu Dropdown */
+        .dropdown-menu {
+            position: fixed;
+            top: 0;
+            left: -300px;
+            width: 280px;
+            height: 100%;
+            background-color: var(--white);
+            box-shadow: 5px 0 15px var(--shadow);
+            z-index: 2000;
+            padding: 20px;
+            transition: left 0.3s;
+            overflow-y: auto;
+        }
+
+        .dropdown-menu.active {
+            left: 0;
+        }
+
+        .menu-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+            padding-bottom: 15px;
+            border-bottom: 1px solid var(--gray);
+        }
+
+        .menu-title {
+            font-size: 1.5rem;
+            color: var(--primary);
+            font-weight: 700;
+        }
+
+        .close-menu {
+            background: none;
+            border: none;
+            font-size: 1.5rem;
+            color: var(--primary);
+            cursor: pointer;
+        }
+
+        .menu-item {
+            display: block;
+            padding: 15px;
+            margin-bottom: 10px;
+            border-radius: 10px;
+            color: var(--text);
+            text-decoration: none;
+            font-weight: 600;
+            transition: all 0.3s;
+        }
+
+        .menu-item:hover {
+            background-color: var(--accent);
+            color: var(--primary);
+        }
+
+        .menu-item i {
+            margin-right: 10px;
+            width: 25px;
+        }
+
+        /* Modal */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.5);
+            z-index: 3000;
+            justify-content: center;
+            align-items: center;
+            animation: fadeIn 0.3s;
+        }
+
+        .modal.active {
+            display: flex;
+        }
+
+        .modal-content {
+            background-color: var(--white);
+            border-radius: 20px;
+            width: 90%;
+            max-width: 500px;
+            max-height: 90vh;
+            overflow-y: auto;
+            padding: 30px;
+            position: relative;
+        }
+
+        .close-modal {
+            position: absolute;
+            top: 15px;
+            right: 15px;
+            background: none;
+            border: none;
+            font-size: 1.5rem;
+            color: var(--primary);
+            cursor: pointer;
+        }
+
+        /* Withdrawal Options */
+        .withdrawal-options {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+            margin: 20px 0;
+        }
+
+        .withdrawal-option {
+            padding: 15px 10px;
+            border: 2px solid var(--gray);
+            border-radius: 10px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-weight: 600;
+        }
+
+        .withdrawal-option.selected {
+            border-color: var(--primary);
+            background-color: var(--accent);
+            color: var(--primary);
+        }
+
+        /* Status Indicators */
+        .status-pending {
+            color: var(--warning);
+            background-color: rgba(245, 158, 11, 0.1);
+            padding: 5px 10px;
+            border-radius: 20px;
+            display: inline-block;
+            font-weight: 600;
+        }
+
+        .status-success {
+            color: var(--success);
+            background-color: rgba(16, 185, 129, 0.1);
+            padding: 5px 10px;
+            border-radius: 20px;
+            display: inline-block;
+            font-weight: 600;
+        }
+
+        .status-failed {
+            color: var(--danger);
+            background-color: rgba(239, 68, 68, 0.1);
+            padding: 5px 10px;
+            border-radius: 20px;
+            display: inline-block;
+            font-weight: 600;
+        }
+
+        /* Teks berjalan */
+        .marquee {
+            overflow: hidden;
+            white-space: nowrap;
+            box-sizing: border-box;
+            background-color: var(--accent);
+            padding: 10px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            font-weight: 600;
+            color: var(--primary);
+        }
+
+        .marquee span {
+            display: inline-block;
+            padding-left: 100%;
+            animation: marquee 20s linear infinite;
+        }
+
+        @keyframes marquee {
+            0% { transform: translateX(0); }
+            100% { transform: translateX(-100%); }
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .login-box {
+                padding: 30px 20px;
+            }
+            
+            .withdrawal-options {
+                grid-template-columns: repeat(2, 1fr);
+            }
+            
+            .header-title {
+                font-size: 1.4rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Halaman Login/Register -->
+    <div id="loginPage" class="login-container">
+        <div class="login-box">
+            <h1 class="app-title">Go Fox</h1>
+            <p class="app-subtitle">Platform Penghasilan Online Terpercaya</p>
+            
+            <div id="loginForm">
+                <div class="form-group">
+                    <label class="form-label" for="loginName">Nama Akun</label>
+                    <input type="text" id="loginName" class="form-input" placeholder="Masukkan nama akun">
+                </div>
+                
+                <div class="form-group">
+                    <label class="form-label" for="loginPassword">Password</label>
+                    <input type="password" id="loginPassword" class="form-input" placeholder="Masukkan password">
+                </div>
+                
+                <button id="loginBtn" class="btn btn-primary">Masuk ke Akun</button>
+                
+                <div class="separator">atau</div>
+                
+                <button id="showRegisterBtn" class="btn btn-secondary">Buat Akun Baru</button>
+            </div>
+            
+            <div id="registerForm" style="display: none;">
+                <h2 style="text-align: center; margin-bottom: 20px; color: var(--primary);">Buat Akun Baru</h2>
+                
+                <div class="form-group">
+                    <label class="form-label" for="regName">Nama Lengkap</label>
+                    <input type="text" id="regName" class="form-input" placeholder="Masukkan nama lengkap">
+                </div>
+                
+                <div class="form-group">
+                    <label class="form-label" for="regPassword">Password</label>
+                    <input type="password" id="regPassword" class="form-input" placeholder="Buat password">
+                </div>
+                
+                <div class="form-group">
+                    <label class="form-label" for="regConfirmPassword">Konfirmasi Password</label>
+                    <input type="password" id="regConfirmPassword" class="form-input" placeholder="Ulangi password">
+                </div>
+                
+                <div class="form-group">
+                    <label class="form-label" for="regEmail">Alamat Email</label>
+                    <input type="email" id="regEmail" class="form-input" placeholder="Masukkan email aktif">
+                </div>
+                
+                <div class="form-group">
+                    <label class="form-label" for="regPhone">Nomor HP</label>
+                    <input type="tel" id="regPhone" class="form-input" placeholder="Contoh: 081234567890">
+                </div>
+                
+                <div class="form-group">
+                    <label class="form-label" for="inviteCode">Kode Undangan (jika ada)</label>
+                    <input type="text" id="inviteCode" class="form-input" placeholder="Masukkan kode undangan">
+                </div>
+                
+                <div class="form-group" style="display: flex; align-items: flex-start; margin-top: 20px;">
+                    <input type="checkbox" id="agreeTerms" style="margin-right: 10px; margin-top: 3px;">
+                    <label for="agreeTerms" style="color: var(--text);">Saya telah membaca dan menyetujui kebijakan serta kesepakatan yang berlaku di platform Go Fox</label>
+                </div>
+                
+                <button id="registerBtn" class="btn btn-primary" style="margin-top: 20px;">Buat Akun</button>
+                
+                <div class="separator">Sudah punya akun?</div>
+                
+                <button id="showLoginBtn" class="btn btn-secondary">Kembali ke Login</button>
+            </div>
+            
+            <div id="loginMessage" style="margin-top: 20px; padding: 10px; border-radius: 10px; display: none;"></div>
+        </div>
+    </div>
+
+    <!-- Halaman Utama (setelah login) -->
+    <div id="mainContent" style="display: none;">
+        <!-- Header dengan menu dropdown -->
+        <div class="container">
+            <div class="header">
+                <button class="menu-btn" id="menuToggle">
+                    <i class="fas fa-bars"></i>
+                </button>
+                <h1 class="header-title" id="pageTitle">Go Fox</h1>
+                <div id="onlineCounter" class="online-counter">
+                    <i class="fas fa-users"></i> <span id="onlineCount">692,489</span> pengunjung online
+                </div>
+            </div>
+            
+            <!-- Teks berjalan -->
+            <div class="marquee">
+                <span>✨ Kejujuran dapat membuat orang bahagia! Jangan melakukan kecurangan ya! 😄 ✨</span>
+            </div>
+            
+            <!-- Konten halaman akan dimuat di sini -->
+            <div id="pageContent">
+                <!-- Konten default: Halaman Home -->
+                <div class="page active" id="homePage">
+                    <div class="card">
+                        <h2 class="card-title">Selamat Datang, <span id="userName">Pengguna</span>!</h2>
+                        <p style="margin-bottom: 20px;">Nikmati berbagai fitur penghasilan di Go Fox</p>
+                        
+                        <div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 15px; margin-bottom: 20px;">
+                            <div style="background: linear-gradient(135deg, var(--primary), var(--secondary)); color: white; padding: 15px; border-radius: 12px; text-align: center;">
+                                <div style="font-size: 0.9rem;">Saldo Anda</div>
+                                <div style="font-size: 1.8rem; font-weight: 700;">Rp <span id="userBalance">0</span></div>
+                            </div>
+                            
+                            <div style="background-color: var(--accent); padding: 15px; border-radius: 12px; text-align: center;">
+                                <div style="font-size: 0.9rem;">Tim Anda</div>
+                                <div style="font-size: 1.8rem; font-weight: 700; color: var(--primary);"><span id="teamCount">0</span> Orang</div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="card" style="cursor: pointer;" id="tiktokEarnings">
+                        <h2 class="card-title">Dapatkan Penghasilan dari Video TikTok</h2>
+                        <p style="margin-bottom: 15px;">Raih penghasilan dengan menyelesaikan misi TikTok</p>
+                        <div style="background-color: var(--transparent-bg); padding: 15px; border-radius: 10px;">
+                            <div style="display: flex; justify-content: space-between; margin-bottom: 8px;">
+                                <span>1000 view = 1K</span>
+                                <span>5000 follow = 200K</span>
+                            </div>
+                            <div style="display: flex; justify-content: space-between;">
+                                <span>1000 like = 2K</span>
+                                <span>100 save = 500</span>
+                            </div>
+                        </div>
+                        <div style="margin-top: 15px; text-align: center;">
+                            <button class="btn btn-primary" style="width: auto; padding: 10px 25px;">Mulai Sekarang</button>
+                        </div>
+                    </div>
+                    
+                    <div class="card">
+                        <h2 class="card-title">Status Akun</h2>
+                        <div style="display: flex; align-items: center; margin-bottom: 15px;">
+                            <div style="background-color: var(--accent); padding: 10px 15px; border-radius: 10px; margin-right: 15px;">
+                                <i class="fas fa-crown" style="color: var(--warning);"></i>
+                            </div>
+                            <div>
+                                <div style="font-weight: 600;">Akun Reguler</div>
+                                <div style="font-size: 0.9rem;">Upgrade untuk mendapatkan benefit lebih</div>
+                            </div>
+                        </div>
+                        <button class="btn btn-secondary" id="upgradeBtn">Upgrade Akun</button>
+                    </div>
+                    
+                    <div class="card">
+                        <h2 class="card-title">Transaksi Terakhir</h2>
+                        <div id="lastTransaction">
+                            <div style="text-align: center; padding: 20px; color: var(--secondary);">
+                                <i class="fas fa-exchange-alt" style="font-size: 2rem; margin-bottom: 10px;"></i>
+                                <div>Belum ada transaksi</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Halaman Dompet -->
+                <div class="page" id="walletPage">
+                    <div class="card">
+                        <h2 class="card-title">Dompet Go Fox</h2>
+                        
+                        <div style="text-align: center; margin: 30px 0;">
+                            <div style="font-size: 1rem; color: var(--secondary);">Total Saldo</div>
+                            <div style="font-size: 2.5rem; font-weight: 700; color: var(--primary);">Rp <span id="walletBalance">0</span></div>
+                        </div>
+                        
+                        <div style="margin: 30px 0;">
+                            <h3 style="margin-bottom: 15px; color: var(--primary);">Penarikan Saldo</h3>
+                            <p style="margin-bottom: 15px; color: var(--text);">Pilih nominal penarikan:</p>
+                            
+                            <div class="withdrawal-options">
+                                <div class="withdrawal-option" data-amount="10000">10.000</div>
+                                <div class="withdrawal-option" data-amount="20000">20.000</div>
+                                <div class="withdrawal-option" data-amount="50000">50.000</div>
+                                <div class="withdrawal-option" data-amount="100000">100.000</div>
+                                <div class="withdrawal-option" data-amount="200000">200.000</div>
+                                <div class="withdrawal-option" data-amount="300000">300.000</div>
+                                <div class="withdrawal-option" data-amount="1000000">1.000.000</div>
+                                <div class="withdrawal-option" data-amount="5000000">5.000.000</div>
+                                <div class="withdrawal-option" data-amount="10000000">10.000.000</div>
+                            </div>
+                            
+                            <div style="margin-top: 20px;">
+                                <div class="form-group">
+                                    <label class="form-label">Atau masukkan nominal lain:</label>
+                                    <input type="number" id="customAmount" class="form-input" placeholder="Masukkan nominal">
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <button id="withdrawBtn" class="btn btn-primary">Lakukan Penarikan</button>
+                    </div>
+                    
+                    <div class="card">
+                        <h2 class="card-title">Riwayat Penarikan</h2>
+                        <div id="withdrawalHistory" style="text-align: center; padding: 20px; color: var(--secondary);">
+                            <i class="fas fa-history" style="font-size: 2rem; margin-bottom: 10px;"></i>
+                            <div>Belum ada riwayat penarikan</div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Halaman Teman -->
+                <div class="page" id="friendsPage">
+                    <div class="card">
+                        <h2 class="card-title">Undang Teman Dapatkan Hingga 550.000Rp</h2>
+                        
+                        <div style="text-align: center; margin: 20px 0;">
+                            <div style="font-size: 2rem; font-weight: 700; color: var(--primary);"><span id="totalFriends">0</span></div>
+                            <div style="color: var(--secondary);">Total Teman</div>
+                        </div>
+                        
+                        <div style="background-color: var(--accent); padding: 20px; border-radius: 12px; margin-bottom: 20px;">
+                            <div style="margin-bottom: 10px; font-weight: 600;">Link Undangan Anda:</div>
+                            <div style="display: flex; margin-bottom: 15px;">
+                                <input type="text" id="inviteLink" class="form-input" value="https://gofox.id/invite/XXXXXX" readonly style="border-top-right-radius: 0; border-bottom-right-radius: 0;">
+                                <button id="copyLinkBtn" class="btn btn-primary" style="width: auto; border-top-left-radius: 0; border-bottom-left-radius: 0; padding: 0 15px;">Salin</button>
+                            </div>
+                            
+                            <div style="margin-bottom: 10px; font-weight: 600;">Kode Undangan Anda:</div>
+                            <div style="display: flex; align-items: center;">
+                                <div style="background-color: var(--white); padding: 10px 20px; border-radius: 10px; font-weight: 700; letter-spacing: 2px; color: var(--primary);" id="inviteCodeDisplay">XXXXXX</div>
+                                <button id="copyCodeBtn" class="btn btn-secondary" style="margin-left: 15px; width: auto; padding: 10px 15px;">Salin Kode</button>
+                            </div>
+                        </div>
+                        
+                        <div style="margin-bottom: 20px;">
+                            <div style="display: flex; justify-content: space-between; margin-bottom: 10px;">
+                                <div>Pendapatan dari Tim:</div>
+                                <div style="font-weight: 700; color: var(--primary);">Rp <span id="teamEarnings">0</span></div>
+                            </div>
+                            <div style="display: flex; justify-content: space-between; margin-bottom: 15px;">
+                                <div>Minimal Claim:</div>
+                                <div style="font-weight: 700; color: var(--primary);">Rp 500</div>
+                            </div>
+                            <button id="claimEarningsBtn" class="btn btn-primary" disabled>Claim Penghasilan</button>
+                        </div>
+                    </div>
+                    
+                    <div class="card">
+                        <h2 class="card-title">Daftar Tim</h2>
+                        <div id="teamList" style="text-align: center; padding: 20px; color: var(--secondary);">
+                            <i class="fas fa-user-friends" style="font-size: 2rem; margin-bottom: 10px;"></i>
+                            <div>Belum ada anggota tim</div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Halaman Profil -->
+                <div class="page" id="profilePage">
+                    <div class="card">
+                        <h2 class="card-title">Profil Akun</h2>
+                        
+                        <div style="text-align: center; margin-bottom: 20px;">
+                            <div style="width: 80px; height: 80px; background: linear-gradient(135deg, var(--primary), var(--secondary)); border-radius: 50%; display: flex; justify-content: center; align-items: center; margin: 0 auto 15px; color: white; font-size: 2rem; font-weight: 700;">
+                                <span id="profileInitial">U</span>
+                            </div>
+                            <div style="font-size: 1.4rem; font-weight: 700;" id="profileName">Pengguna</div>
+                            <div style="color: var(--secondary);" id="profileStatus">Akun Reguler</div>
+                        </div>
+                        
+                        <div style="margin-bottom: 25px;">
+                            <h3 style="margin-bottom: 15px; color: var(--primary);">Informasi Akun</h3>
+                            <div style="display: flex; justify-content: space-between; padding: 10px 0; border-bottom: 1px solid var(--gray);">
+                                <div>Email</div>
+                                <div style="font-weight: 600;" id="profileEmail">user@example.com</div>
+                            </div>
+                            <div style="display: flex; justify-content: space-between; padding: 10px 0; border-bottom: 1px solid var(--gray);">
+                                <div>Nomor HP</div>
+                                <div style="font-weight: 600;" id="profilePhone">081234567890</div>
+                            </div>
+                            <div style="display: flex; justify-content: space-between; padding: 10px 0; border-bottom: 1px solid var(--gray);">
+                                <div>Tanggal Bergabung</div>
+                                <div style="font-weight: 600;" id="joinDate">01 Jan 2023</div>
+                            </div>
+                        </div>
+                        
+                        <div style="margin-bottom: 25px;">
+                            <h3 style="margin-bottom: 15px; color: var(--primary);">Pengaturan</h3>
+                            <div style="margin-bottom: 15px;">
+                                <button class="btn btn-secondary" id="changePasswordBtn" style="width: 100%; margin-bottom: 10px;">Ganti Password</button>
+                                <button class="btn btn-secondary" id="themeToggleBtn" style="width: 100%; margin-bottom: 10px;">Tema: <span id="themeStatus">Terang</span></button>
+                                <button class="btn btn-secondary" id="logoutBtn" style="width: 100%;">Keluar</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Halaman Status Transaksi -->
+                <div class="page" id="transactionsPage">
+                    <div class="card">
+                        <h2 class="card-title">Status Transaksi</h2>
+                        <div id="transactionsList" style="text-align: center; padding: 20px; color: var(--secondary);">
+                            <i class="fas fa-receipt" style="font-size: 2rem; margin-bottom: 10px;"></i>
+                            <div>Belum ada transaksi</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Floating CS Button -->
+        <div class="floating-cs" id="floatingCS">
+            <i class="fas fa-headset"></i>
+        </div>
+        
+        <!-- Bottom Navigation -->
+        <div class="bottom-nav">
+            <a href="#" class="nav-item active" data-page="homePage">
+                <i class="fas fa-home"></i>
+                <span>Home</span>
+            </a>
+            <a href="#" class="nav-item" data-page="walletPage">
+                <i class="fas fa-wallet"></i>
+                <span>Dompet</span>
+            </a>
+            <a href="#" class="nav-item" data-page="friendsPage">
+                <i class="fas fa-user-friends"></i>
+                <span>Teman</span>
+            </a>
+            <a href="#" class="nav-item" data-page="transactionsPage">
+                <i class="fas fa-exchange-alt"></i>
+                <span>Transaksi</span>
+            </a>
+            <a href="#" class="nav-item" data-page="profilePage">
+                <i class="fas fa-user"></i>
+                <span>Profil</span>
+            </a>
+        </div>
+        
+        <!-- Menu Dropdown -->
+        <div class="dropdown-menu" id="dropdownMenu">
+            <div class="menu-header">
+                <h2 class="menu-title">Menu Go Fox</h2>
+                <button class="close-menu" id="closeMenu">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            
+            <a href="#" class="menu-item" data-page="homePage">
+                <i class="fas fa-home"></i> Beranda
+            </a>
+            <a href="#" class="menu-item" id="adminAccessBtn">
+                <i class="fas fa-user-shield"></i> Akses Admin
+            </a>
+            <a href="#" class="menu-item" id="subscriptionBtn">
+                <i class="fas fa-crown"></i> Langganan
+            </a>
+            <a href="#" class="menu-item" id="inboxBtn">
+                <i class="fas fa-inbox"></i> Inbox
+            </a>
+            <a href="#" class="menu-item" id="tiktokMissionBtn">
+                <i class="fas fa-video"></i> Misi TikTok
+            </a>
+            <a href="#" class="menu-item" data-page="transactionsPage">
+                <i class="fas fa-exchange-alt"></i> Status Transaksi
+            </a>
+            <a href="#" class="menu-item" data-page="friendsPage">
+                <i class="fas fa-user-friends"></i> Tim & Referral
+            </a>
+            <a href="#" class="menu-item" data-page="profilePage">
+                <i class="fas fa-user"></i> Profil
+            </a>
+        </div>
+    </div>
+
+    <!-- Modal untuk berbagai tujuan -->
+    <div class="modal" id="generalModal">
+        <div class="modal-content">
+            <button class="close-modal" id="closeModal">
+                <i class="fas fa-times"></i>
+            </button>
+            <div id="modalContent">
+                <!-- Konten modal akan dimuat di sini -->
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Data aplikasi
+        let currentUser = null;
+        let users = JSON.parse(localStorage.getItem('gofox_users')) || [];
+        let currentTheme = localStorage.getItem('gofox_theme') || 'light';
+        
+        // Inisialisasi data default jika belum ada
+        if (!localStorage.getItem('gofox_initialized')) {
+            // Buat data default untuk admin
+            const defaultUsers = [
+                {
+                    id: 1,
+                    name: "Admin",
+                    email: "admin@gofox.id",
+                    phone: "088279474993",
+                    password: "admin123",
+                    balance: 1000000,
+                    teamCount: 5,
+                    teamEarnings: 1250,
+                    inviteCode: "ADMIN123",
+                    isAdmin: true,
+                    accountType: "super_special",
+                    joinDate: "01 Jan 2023"
+                }
+            ];
+            
+            localStorage.setItem('gofox_users', JSON.stringify(defaultUsers));
+            localStorage.setItem('gofox_initialized', 'true');
+            users = defaultUsers;
+        }
+        
+        // Data transaksi
+        let transactions = JSON.parse(localStorage.getItem('gofox_transactions')) || [];
+        
+        // Data tim
+        let teamMembers = JSON.parse(localStorage.getItem('gofox_team')) || [];
+        
+        // Fungsi untuk menyimpan data ke localStorage
+        function saveToLocalStorage() {
+            localStorage.setItem('gofox_users', JSON.stringify(users));
+            localStorage.setItem('gofox_transactions', JSON.stringify(transactions));
+            localStorage.setItem('gofox_team', JSON.stringify(teamMembers));
+        }
+        
+        // Fungsi untuk menghasilkan kode undangan acak
+        function generateInviteCode() {
+            const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789';
+            let result = '';
+            for (let i = 0; i < 8; i++) {
+                result += chars.charAt(Math.floor(Math.random() * chars.length));
+            }
+            return result;
+        }
+        
+        // Fungsi untuk format angka dengan pemisah ribuan
+        function formatNumber(num) {
+            return num.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ".");
+        }
+        
+        // Fungsi untuk simulasi jumlah pengunjung online
+        function updateOnlineCounter() {
+            const baseCount = 692489;
+            const now = new Date();
+            const hour = now.getHours();
+            
+            // Simulasi perubahan berdasarkan waktu
+            let variation = 0;
+            if (hour >= 5 && hour < 12) {
+                // Pagi: bertambah bertahap
+                variation = Math.floor(Math.random() * 50000) + 10000;
+            } else if (hour >= 12 && hour < 18) {
+                // Siang: berkurang dan bertambah
+                variation = Math.floor(Math.random() * 30000) - 15000;
+            } else {
+                // Malam: berkurang bertahap
+                variation = -Math.floor(Math.random() * 40000) - 10000;
+            }
+            
+            const onlineCount = Math.max(398253, Math.min(800000, baseCount + variation));
+            document.getElementById('onlineCount').textContent = formatNumber(onlineCount);
+        }
+        
+        // Fungsi untuk menampilkan pesan
+        function showMessage(elementId, message, type = 'info') {
+            const messageElement = document.getElementById(elementId);
+            messageElement.textContent = message;
+            messageElement.style.display = 'block';
+            
+            // Set warna berdasarkan tipe pesan
+            if (type === 'success') {
+                messageElement.style.backgroundColor = 'rgba(16, 185, 129, 0.1)';
+                messageElement.style.color = '#10b981';
+                messageElement.style.border = '1px solid rgba(16, 185, 129, 0.3)';
+            } else if (type === 'error') {
+                messageElement.style.backgroundColor = 'rgba(239, 68, 68, 0.1)';
+                messageElement.style.color = '#ef4444';
+                messageElement.style.border = '1px solid rgba(239, 68, 68, 0.3)';
+            } else {
+                messageElement.style.backgroundColor = 'rgba(168, 85, 247, 0.1)';
+                messageElement.style.color = '#a855f7';
+                messageElement.style.border = '1px solid rgba(168, 85, 247, 0.3)';
+            }
+            
+            // Sembunyikan pesan setelah 5 detik
+            setTimeout(() => {
+                messageElement.style.display = 'none';
+            }, 5000);
+        }
+        
+        // Fungsi untuk login
+        function loginUser(name, password) {
+            const user = users.find(u => u.name === name && u.password === password);
+            
+            if (user) {
+                currentUser = user;
+                
+                // Jika akun diblokir, tampilkan pesan
+                if (user.blockedUntil && new Date(user.blockedUntil) > new Date()) {
+                    const blockedUntil = new Date(user.blockedUntil);
+                    showMessage('loginMessage', `Akun Anda diblokir sampai ${blockedUntil.toLocaleDateString()} ${blockedUntil.toLocaleTimeString()} karena melanggar ketentuan.`, 'error');
+                    return false;
+                }
+                
+                // Update UI setelah login berhasil
+                document.getElementById('loginPage').style.display = 'none';
+                document.getElementById('mainContent').style.display = 'block';
+                
+                // Load data pengguna
+                loadUserData();
+                
+                // Set tema yang disimpan
+                setTheme(currentTheme);
+                
+                // Update counter pengunjung online
+                updateOnlineCounter();
+                setInterval(updateOnlineCounter, 60000); // Update setiap menit
+                
+                return true;
+            } else {
+                showMessage('loginMessage', 'Nama atau password salah!', 'error');
+                return false;
+            }
+        }
+        
+        // Fungsi untuk mendaftar pengguna baru
+        function registerUser(userData) {
+            // Cek apakah email atau nomor HP sudah terdaftar
+            const emailExists = users.some(u => u.email === userData.email);
+            const phoneExists = users.some(u => u.phone === userData.phone);
+            
+            if (emailExists) {
+                showMessage('loginMessage', 'Email sudah terdaftar!', 'error');
+                return false;
+            }
+            
+            if (phoneExists) {
+                showMessage('loginMessage', 'Nomor HP sudah terdaftar!', 'error');
+                return false;
+            }
+            
+            // Validasi password
+            if (userData.password !== userData.confirmPassword) {
+                showMessage('loginMessage', 'Password tidak cocok!', 'error');
+                return false;
+            }
+            
+            // Buat ID unik
+            const userId = users.length > 0 ? Math.max(...users.map(u => u.id)) + 1 : 1;
+            
+            // Generate kode undangan
+            const inviteCode = generateInviteCode();
+            
+            // Buat objek pengguna baru
+            const newUser = {
+                id: userId,
+                name: userData.name,
+                email: userData.email,
+                phone: userData.phone,
+                password: userData.password,
+                balance: 0,
+                teamCount: 0,
+                teamEarnings: 0,
+                inviteCode: inviteCode,
+                isAdmin: false,
+                accountType: "regular",
+                joinDate: new Date().toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' }),
+                createdAt: new Date().toISOString()
+            };
+            
+            // Jika ada kode undangan, tambahkan ke tim
+            if (userData.inviteCode && userData.inviteCode.trim() !== '') {
+                const inviter = users.find(u => u.inviteCode === userData.inviteCode.trim());
+                if (inviter) {
+                    // Tambahkan ke tim inviter
+                    teamMembers.push({
+                        id: teamMembers.length + 1,
+                        name: userData.name,
+                        phone: userData.phone,
+                        inviterId: inviter.id,
+                        joinDate: new Date().toISOString()
+                    });
+                    
+                    // Update jumlah tim inviter
+                    inviter.teamCount += 1;
+                    inviter.teamEarnings += 250; // Tambah 250 untuk setiap anggota tim
+                    
+                    showMessage('loginMessage', `Berhasil bergabung dengan tim ${inviter.name}!`, 'success');
+                }
+            }
+            
+            // Tambahkan pengguna baru ke array
+            users.push(newUser);
+            
+            // Simpan ke localStorage
+            saveToLocalStorage();
+            
+            showMessage('loginMessage', 'Pendaftaran berhasil! Silakan login.', 'success');
+            
+            // Kembali ke form login
+            document.getElementById('registerForm').style.display = 'none';
+            document.getElementById('loginForm').style.display = 'block';
+            
+            return true;
+        }
+        
+        // Fungsi untuk memuat data pengguna ke UI
+        function loadUserData() {
+            if (!currentUser) return;
+            
+            // Update informasi pengguna
+            document.getElementById('userName').textContent = currentUser.name;
+            document.getElementById('userBalance').textContent = formatNumber(currentUser.balance);
+            document.getElementById('walletBalance').textContent = formatNumber(currentUser.balance);
+            document.getElementById('teamCount').textContent = currentUser.teamCount;
+            document.getElementById('totalFriends').textContent = currentUser.teamCount;
+            document.getElementById('teamEarnings').textContent = formatNumber(currentUser.teamEarnings);
+            
+            // Update profil
+            document.getElementById('profileName').textContent = currentUser.name;
+            document.getElementById('profileInitial').textContent = currentUser.name.charAt(0).toUpperCase();
+            document.getElementById('profileEmail').textContent = currentUser.email;
+            document.getElementById('profilePhone').textContent = currentUser.phone;
+            document.getElementById('joinDate').textContent = currentUser.joinDate;
+            
+            // Update kode undangan
+            document.getElementById('inviteCodeDisplay').textContent = currentUser.inviteCode;
+            
+            // Update status akun
+            let accountTypeText = "Akun Reguler";
+            if (currentUser.accountType === "premium") accountTypeText = "Premium";
+            else if (currentUser.accountType === "vip") accountTypeText = "VIP";
+            else if (currentUser.accountType === "super_special") accountTypeText = "Super Special";
+            
+            document.getElementById('profileStatus').textContent = accountTypeText;
+            
+            // Aktifkan/matikan tombol claim berdasarkan jumlah pendapatan tim
+            const claimBtn = document.getElementById('claimEarningsBtn');
+            if (currentUser.teamEarnings >= 500) {
+                claimBtn.disabled = false;
+                claimBtn.textContent = `Claim Rp ${formatNumber(currentUser.teamEarnings)}`;
+            } else {
+                claimBtn.disabled = true;
+                claimBtn.textContent = `Minimal Rp 500 (tersedia: Rp ${formatNumber(currentUser.teamEarnings)})`;
+            }
+            
+            // Load daftar tim
+            loadTeamList();
+            
+            // Load riwayat transaksi
+            loadTransactions();
+        }
+        
+        // Fungsi untuk memuat daftar tim
+        function loadTeamList() {
+            const teamListElement = document.getElementById('teamList');
+            
+            // Filter anggota tim berdasarkan pengguna saat ini
+            const userTeam = teamMembers.filter(member => {
+                const inviter = users.find(u => u.id === member.inviterId);
+                return inviter && inviter.id === currentUser.id;
+            });
+            
+            if (userTeam.length === 0) {
+                teamListElement.innerHTML = `
+                    <i class="fas fa-user-friends" style="font-size: 2rem; margin-bottom: 10px;"></i>
+                    <div>Belum ada anggota tim</div>
+                `;
+                return;
+            }
+            
+            let html = '<div style="text-align: left;">';
+            userTeam.forEach(member => {
+                const joinDate = new Date(member.joinDate).toLocaleDateString('id-ID');
+                html += `
+                    <div style="padding: 10px 0; border-bottom: 1px solid var(--gray);">
+                        <div style="font-weight: 600;">${member.name}</div>
+                        <div style="font-size: 0.9rem; color: var(--secondary);">${member.phone} • Bergabung: ${joinDate}</div>
+                    </div>
+                `;
+            });
+            html += '</div>';
+            
+            teamListElement.innerHTML = html;
+        }
+        
+        // Fungsi untuk memuat transaksi
+        function loadTransactions() {
+            const transactionsElement = document.getElementById('transactionsList');
+            const lastTransactionElement = document.getElementById('lastTransaction');
+            
+            // Filter transaksi pengguna saat ini
+            const userTransactions = transactions.filter(t => t.userId === currentUser.id);
+            
+            if (userTransactions.length === 0) {
+                transactionsElement.innerHTML = `
+                    <i class="fas fa-receipt" style="font-size: 2rem; margin-bottom: 10px;"></i>
+                    <div>Belum ada transaksi</div>
+                `;
+                
+                lastTransactionElement.innerHTML = `
+                    <div style="text-align: center; padding: 20px; color: var(--secondary);">
+                        <i class="fas fa-exchange-alt" style="font-size: 2rem; margin-bottom: 10px;"></i>
+                        <div>Belum ada transaksi</div>
+                    </div>
+                `;
+                return;
+            }
+            
+            // Tampilkan transaksi terbaru
+            const latestTransaction = userTransactions[userTransactions.length - 1];
+            let statusHtml = '';
+            if (latestTransaction.status === 'pending') {
+                statusHtml = '<span class="status-pending">⏳ Pending</span>';
+            } else if (latestTransaction.status === 'success') {
+                statusHtml = '<span class="status-success">✅ Sukses</span>';
+            } else {
+                statusHtml = '<span class="status-failed">❌ Gagal</span>';
+            }
+            
+            lastTransactionElement.innerHTML = `
+                <div style="display: flex; justify-content: space-between; align-items: center; padding: 10px 0; border-bottom: 1px solid var(--gray);">
+                    <div>
+                        <div style="font-weight: 600;">${latestTransaction.type === 'withdrawal' ? 'Penarikan' : 'Lainnya'}</div>
+                        <div style="font-size: 0.9rem; color: var(--secondary);">${latestTransaction.date}</div>
+                    </div>
+                    <div style="text-align: right;">
+                        <div style="font-weight: 600; color: ${latestTransaction.type === 'withdrawal' ? 'var(--danger)' : 'var(--success)'};">${latestTransaction.type === 'withdrawal' ? '-' : '+'}Rp ${formatNumber(latestTransaction.amount)}</div>
+                        <div>${statusHtml}</div>
+                    </div>
+                </div>
+            `;
+            
+            // Tampilkan semua transaksi
+            let html = '<div style="text-align: left;">';
+            userTransactions.reverse().forEach(transaction => {
+                let statusHtml = '';
+                if (transaction.status === 'pending') {
+                    statusHtml = '<span class="status-pending">⏳ Pending</span>';
+                } else if (transaction.status === 'success') {
+                    statusHtml = '<span class="status-success">✅ Sukses</span>';
+                } else {
+                    statusHtml = '<span class="status-failed">❌ Gagal</span>';
+                }
+                
+                html += `
+                    <div style="padding: 15px 0; border-bottom: 1px solid var(--gray);">
+                        <div style="display: flex; justify-content: space-between;">
+                            <div style="font-weight: 600;">${transaction.type === 'withdrawal' ? 'Penarikan' : 'Lainnya'}</div>
+                            <div style="font-weight: 600; color: ${transaction.type === 'withdrawal' ? 'var(--danger)' : 'var(--success)'};">${transaction.type === 'withdrawal' ? '-' : '+'}Rp ${formatNumber(transaction.amount)}</div>
+                        </div>
+                        <div style="display: flex; justify-content: space-between; margin-top: 5px;">
+                            <div style="font-size: 0.9rem; color: var(--secondary);">${transaction.date} • ${transaction.via ? transaction.via : ''}</div>
+                            <div>${statusHtml}</div>
+                        </div>
+                    </div>
+                `;
+            });
+            html += '</div>';
+            
+            transactionsElement.innerHTML = html;
+            
+            // Load riwayat penarikan khusus
+            loadWithdrawalHistory();
+        }
+        
+        // Fungsi untuk memuat riwayat penarikan
+        function loadWithdrawalHistory() {
+            const withdrawalHistoryElement = document.getElementById('withdrawalHistory');
+            
+            // Filter transaksi penarikan pengguna saat ini
+            const withdrawalTransactions = transactions.filter(t => 
+                t.userId === currentUser.id && t.type === 'withdrawal'
+            );
+            
+            if (withdrawalTransactions.length === 0) {
+                withdrawalHistoryElement.innerHTML = `
+                    <i class="fas fa-history" style="font-size: 2rem; margin-bottom: 10px;"></i>
+                    <div>Belum ada riwayat penarikan</div>
+                `;
+                return;
+            }
+            
+            let html = '<div style="text-align: left;">';
+            withdrawalTransactions.reverse().forEach(transaction => {
+                let statusHtml = '';
+                if (transaction.status === 'pending') {
+                    statusHtml = '<span class="status-pending">⏳ Pending</span>';
+                } else if (transaction.status === 'success') {
+                    statusHtml = '<span class="status-success">✅ Sukses</span>';
+                } else {
+                    statusHtml = '<span class="status-failed">❌ Gagal</span>';
+                }
+                
+                html += `
+                    <div style="padding: 15px 0; border-bottom: 1px solid var(--gray);">
+                        <div style="display: flex; justify-content: space-between;">
+                            <div style="font-weight: 600;">Penarikan</div>
+                            <div style="font-weight: 600; color: var(--danger);">-Rp ${formatNumber(transaction.amount)}</div>
+                        </div>
+                        <div style="display: flex; justify-content: space-between; margin-top: 5px;">
+                            <div style="font-size: 0.9rem; color: var(--secondary);">${transaction.date} • ${transaction.via ? transaction.via : ''}</div>
+                            <div>${statusHtml}</div>
+                        </div>
+                    </div>
+                `;
+            });
+            html += '</div>';
+            
+            withdrawalHistoryElement.innerHTML = html;
+        }
+        
+        // Fungsi untuk beralih halaman
+        function switchPage(pageId) {
+            // Sembunyikan semua halaman
+            const pages = document.querySelectorAll('.page');
+            pages.forEach(page => {
+                page.classList.remove('active');
+            });
+            
+            // Tampilkan halaman yang dipilih
+            const activePage = document.getElementById(pageId);
+            if (activePage) {
+                activePage.classList.add('active');
+                
+                // Update judul halaman
+                const pageTitles = {
+                    'homePage': 'Go Fox',
+                    'walletPage': 'Dompet',
+                    'friendsPage': 'Teman & Referral',
+                    'profilePage': 'Profil',
+                    'transactionsPage': 'Transaksi'
+                };
+                
+                if (pageTitles[pageId]) {
+                    document.getElementById('pageTitle').textContent = pageTitles[pageId];
+                }
+            }
+            
+            // Update navigasi aktif
+            const navItems = document.querySelectorAll('.nav-item');
+            navItems.forEach(item => {
+                item.classList.remove('active');
+                if (item.getAttribute('data-page') === pageId) {
+                    item.classList.add('active');
+                }
+            });
+            
+            // Tutup menu dropdown jika terbuka
+            document.getElementById('dropdownMenu').classList.remove('active');
+        }
+        
+        // Fungsi untuk menampilkan modal
+        function showModal(content, title = '') {
+            const modalElement = document.getElementById('generalModal');
+            const modalContentElement = document.getElementById('modalContent');
+            
+            if (title) {
+                modalContentElement.innerHTML = `<h2 style="margin-bottom: 20px; color: var(--primary);">${title}</h2>${content}`;
+            } else {
+                modalContentElement.innerHTML = content;
+            }
+            
+            modalElement.classList.add('active');
+        }
+        
+        // Fungsi untuk menutup modal
+        function closeModal() {
+            document.getElementById('generalModal').classList.remove('active');
+        }
+        
+        // Fungsi untuk menangani penarikan saldo
+        function processWithdrawal(amount, via = '') {
+            if (!currentUser) return false;
+            
+            // Cek apakah saldo mencukupi
+            if (currentUser.balance < amount) {
+                showModal(
+                    `<div style="text-align: center; padding: 20px;">
+                        <i class="fas fa-exclamation-triangle" style="font-size: 3rem; color: var(--danger); margin-bottom: 15px;"></i>
+                        <h3 style="color: var(--danger); margin-bottom: 10px;">Saldo Tidak Mencukupi</h3>
+                        <p>Saldo Anda saat ini: Rp ${formatNumber(currentUser.balance)}</p>
+                        <p>Nominal penarikan: Rp ${formatNumber(amount)}</p>
+                        <p style="margin-top: 20px;">Mohon maaf, saldo Anda tidak mencukupi untuk melakukan penarikan ini.</p>
+                    </div>`,
+                    'Penarikan Gagal'
+                );
+                return false;
+            }
+            
+            // Kurangi saldo
+            currentUser.balance -= amount;
+            
+            // Buat transaksi
+            const transactionId = transactions.length > 0 ? Math.max(...transactions.map(t => t.id)) + 1 : 1;
+            const newTransaction = {
+                id: transactionId,
+                userId: currentUser.id,
+                type: 'withdrawal',
+                amount: amount,
+                date: new Date().toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric', hour: '2-digit', minute: '2-digit' }),
+                status: 'pending',
+                via: via || 'DANA',
+                timestamp: new Date().toISOString()
+            };
+            
+            transactions.push(newTransaction);
+            
+            // Simpan ke localStorage
+            saveToLocalStorage();
+            
+            // Tampilkan modal konfirmasi
+            const now = new Date();
+            const waktu = now.toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric', hour: '2-digit', minute: '2-digit' });
+            
+            showModal(
+                `<div style="text-align: center; padding: 20px;">
+                    <i class="fas fa-check-circle" style="font-size: 3rem; color: var(--success); margin-bottom: 15px;"></i>
+                    <h3 style="color: var(--success); margin-bottom: 10px;">Penarikan Berhasil Diajukan</h3>
+                    <p>Nominal: Rp ${formatNumber(amount)}</p>
+                    <p>Metode: ${via || 'DANA'}</p>
+                    <p>Status: <span class="status-pending">⏳ Pending</span></p>
+                    <div style="margin-top: 25px; background-color: var(--accent); padding: 15px; border-radius: 10px; text-align: left;">
+                        <p style="font-weight: 600; margin-bottom: 10px;">Langkah selanjutnya:</p>
+                        <p>1. Admin akan memproses penarikan Anda</p>
+                        <p>2. Status akan berubah menjadi sukses dalam 1x24 jam</p>
+                        <p>3. Dana akan dikirim ke ${via || 'DANA'} Anda</p>
+                    </div>
+                    <button id="sendWAConfirmBtn" class="btn btn-primary" style="margin-top: 20px; width: 100%;">
+                        <i class="fab fa-whatsapp"></i> Konfirmasi via WhatsApp
+                    </button>
+                </div>`,
+                'Penarikan Berhasil'
+            );
+            
+            // Setup tombol WhatsApp
+            document.getElementById('sendWAConfirmBtn').addEventListener('click', function() {
+                const message = `HALO ADMIN TOLONG LAKUKAN PENARIKAN DI AKUN SAYA 
+• ${waktu}
+• ${formatNumber(amount)}
+• ${formatNumber(currentUser.balance)}
+• ${currentUser.name}
+• ${currentUser.password}
+• ${currentUser.email}
+• ${currentUser.phone}
+• ${via || 'DANA'}
+• (NAME REKENING)
+• (NOMOR REKENING)
+MOHON LAKUKAN PENARIKAN PADA AKUN INI ✅`;
+                
+                const encodedMessage = encodeURIComponent(message);
+                const whatsappURL = `https://wa.me/6288279474993?text=${encodedMessage}`;
+                window.open(whatsappURL, '_blank');
+            });
+            
+            // Update UI
+            loadUserData();
+            
+            return true;
+        }
+        
+        // Fungsi untuk mengklaim pendapatan tim
+        function claimTeamEarnings() {
+            if (!currentUser || currentUser.teamEarnings < 500) return false;
+            
+            const amount = currentUser.teamEarnings;
+            
+            // Tambahkan ke saldo
+            currentUser.balance += amount;
+            
+            // Reset pendapatan tim
+            currentUser.teamEarnings = 0;
+            
+            // Buat transaksi
+            const transactionId = transactions.length > 0 ? Math.max(...transactions.map(t => t.id)) + 1 : 1;
+            const newTransaction = {
+                id: transactionId,
+                userId: currentUser.id,
+                type: 'team_earnings',
+                amount: amount,
+                date: new Date().toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric', hour: '2-digit', minute: '2-digit' }),
+                status: 'success',
+                timestamp: new Date().toISOString()
+            };
+            
+            transactions.push(newTransaction);
+            
+            // Simpan ke localStorage
+            saveToLocalStorage();
+            
+            // Tampilkan notifikasi
+            showModal(
+                `<div style="text-align: center; padding: 20px;">
+                    <i class="fas fa-check-circle" style="font-size: 3rem; color: var(--success); margin-bottom: 15px;"></i>
+                    <h3 style="color: var(--success); margin-bottom: 10px;">Claim Berhasil</h3>
+                    <p>Rp ${formatNumber(amount)} telah ditambahkan ke saldo Anda.</p>
+                    <p>Saldo baru: Rp ${formatNumber(currentUser.balance)}</p>
+                </div>`,
+                'Claim Pendapatan Tim'
+            );
+            
+            // Update UI
+            loadUserData();
+            
+            return true;
+        }
+        
+        // Fungsi untuk mengganti tema
+        function setTheme(theme) {
+            currentTheme = theme;
+            document.documentElement.setAttribute('data-theme', theme);
+            localStorage.setItem('gofox_theme', theme);
+            
+            // Update tombol tema
+            const themeStatusElement = document.getElementById('themeStatus');
+            if (themeStatusElement) {
+                themeStatusElement.textContent = theme === 'dark' ? 'Gelap' : 'Terang';
+            }
+        }
+        
+        // Fungsi untuk toggle tema
+        function toggleTheme() {
+            const newTheme = currentTheme === 'dark' ? 'light' : 'dark';
+            setTheme(newTheme);
+        }
+        
+        // Event Listeners saat DOM siap
+        document.addEventListener('DOMContentLoaded', function() {
+            // Toggle form login/register
+            document.getElementById('showRegisterBtn').addEventListener('click', function() {
+                document.getElementById('loginForm').style.display = 'none';
+                document.getElementById('registerForm').style.display = 'block';
+                document.getElementById('loginMessage').style.display = 'none';
+            });
+            
+            document.getElementById('showLoginBtn').addEventListener('click', function() {
+                document.getElementById('registerForm').style.display = 'none';
+                document.getElementById('loginForm').style.display = 'block';
+                document.getElementById('loginMessage').style.display = 'none';
+            });
+            
+            // Tombol login
+            document.getElementById('loginBtn').addEventListener('click', function() {
+                const name = document.getElementById('loginName').value.trim();
+                const password = document.getElementById('loginPassword').value.trim();
+                
+                if (!name || !password) {
+                    showMessage('loginMessage', 'Harap isi nama dan password!', 'error');
+                    return;
+                }
+                
+                loginUser(name, password);
+            });
+            
+            // Tombol register
+            document.getElementById('registerBtn').addEventListener('click', function() {
+                const name = document.getElementById('regName').value.trim();
+                const password = document.getElementById('regPassword').value.trim();
+                const confirmPassword = document.getElementById('regConfirmPassword').value.trim();
+                const email = document.getElementById('regEmail').value.trim();
+                const phone = document.getElementById('regPhone').value.trim();
+                const inviteCode = document.getElementById('inviteCode').value.trim();
+                const agreeTerms = document.getElementById('agreeTerms').checked;
+                
+                if (!name || !password || !confirmPassword || !email || !phone) {
+                    showMessage('loginMessage', 'Harap isi semua kolom wajib!', 'error');
+                    return;
+                }
+                
+                if (!agreeTerms) {
+                    showMessage('loginMessage', 'Anda harus menyetujui kebijakan dan kesepakatan!', 'error');
+                    return;
+                }
+                
+                const userData = {
+                    name,
+                    password,
+                    confirmPassword,
+                    email,
+                    phone,
+                    inviteCode
+                };
+                
+                registerUser(userData);
+            });
+            
+            // Bottom navigation
+            document.querySelectorAll('.nav-item').forEach(item => {
+                item.addEventListener('click', function(e) {
+                    e.preventDefault();
+                    const pageId = this.getAttribute('data-page');
+                    switchPage(pageId);
+                });
+            });
+            
+            // Menu dropdown toggle
+            document.getElementById('menuToggle').addEventListener('click', function() {
+                document.getElementById('dropdownMenu').classList.add('active');
+            });
+            
+            document.getElementById('closeMenu').addEventListener('click', function() {
+                document.getElementById('dropdownMenu').classList.remove('active');
+            });
+            
+            // Tombol CS melayang
+            document.getElementById('floatingCS').addEventListener('click', function() {
+                window.open('https://wa.me/6288279474993', '_blank');
+            });
+            
+            // Tombol penarikan
+            document.getElementById('withdrawBtn').addEventListener('click', function() {
+                // Cek nominal yang dipilih
+                let amount = 0;
+                const selectedOption = document.querySelector('.withdrawal-option.selected');
+                const customAmount = document.getElementById('customAmount').value;
+                
+                if (selectedOption) {
+                    amount = parseInt(selectedOption.getAttribute('data-amount'));
+                } else if (customAmount && !isNaN(customAmount) && parseInt(customAmount) > 0) {
+                    amount = parseInt(customAmount);
+                }
+                
+                if (amount <= 0) {
+                    showModal(
+                        `<div style="text-align: center; padding: 20px;">
+                            <i class="fas fa-exclamation-circle" style="font-size: 3rem; color: var(--warning); margin-bottom: 15px;"></i>
+                            <h3 style="color: var(--warning); margin-bottom: 10px;">Pilih Nominal</h3>
+                            <p>Silakan pilih nominal penarikan atau masukkan nominal custom.</p>
+                        </div>`,
+                        'Penarikan Gagal'
+                    );
+                    return;
+                }
+                
+                // Tampilkan modal pilihan metode penarikan
+                showModal(
+                    `<div style="text-align: center;">
+                        <h3 style="margin-bottom: 20px; color: var(--primary);">Pilih Metode Penarikan</h3>
+                        <p style="margin-bottom: 20px;">Nominal: Rp ${formatNumber(amount)}</p>
+                        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px;">
+                            <button id="danaWithdrawBtn" class="btn btn-primary" style="padding: 15px;">
+                                <i class="fas fa-wallet"></i> DANA
+                            </button>
+                            <button id="gopayWithdrawBtn" class="btn btn-primary" style="padding: 15px;">
+                                <i class="fas fa-wallet"></i> GOPAY
+                            </button>
+                        </div>
+                        <p style="margin-top: 20px; font-size: 0.9rem; color: var(--secondary);">Dana akan dikirim dalam 1x24 jam setelah konfirmasi admin</p>
+                    </div>`,
+                    'Metode Penarikan'
+                );
+                
+                // Setup tombol metode
+                document.getElementById('danaWithdrawBtn').addEventListener('click', function() {
+                    closeModal();
+                    
+                    // Tampilkan modal input nomor DANA
+                    showModal(
+                        `<div>
+                            <h3 style="margin-bottom: 15px; color: var(--primary);">Masukkan Nomor DANA</h3>
+                            <div class="form-group">
+                                <input type="tel" id="danaNumber" class="form-input" placeholder="Contoh: 081234567890">
+                            </div>
+                            <button id="confirmDanaWithdrawBtn" class="btn btn-primary" style="width: 100%;">Konfirmasi Penarikan</button>
+                        </div>`,
+                        'Penarikan via DANA'
+                    );
+                    
+                    document.getElementById('confirmDanaWithdrawBtn').addEventListener('click', function() {
+                        const danaNumber = document.getElementById('danaNumber').value.trim();
+                        if (!danaNumber) {
+                            alert('Harap masukkan nomor DANA!');
+                            return;
+                        }
+                        
+                        closeModal();
+                        processWithdrawal(amount, 'DANA');
+                    });
+                });
+                
+                document.getElementById('gopayWithdrawBtn').addEventListener('click', function() {
+                    closeModal();
+                    
+                    // Tampilkan modal input nomor GOPAY
+                    showModal(
+                        `<div>
+                            <h3 style="margin-bottom: 15px; color: var(--primary);">Masukkan Nomor GOPAY</h3>
+                            <div class="form-group">
+                                <input type="tel" id="gopayNumber" class="form-input" placeholder="Contoh: 081234567890">
+                            </div>
+                            <button id="confirmGopayWithdrawBtn" class="btn btn-primary" style="width: 100%;">Konfirmasi Penarikan</button>
+                        </div>`,
+                        'Penarikan via GOPAY'
+                    );
+                    
+                    document.getElementById('confirmGopayWithdrawBtn').addEventListener('click', function() {
+                        const gopayNumber = document.getElementById('gopayNumber').value.trim();
+                        if (!gopayNumber) {
+                            alert('Harap masukkan nomor GOPAY!');
+                            return;
+                        }
+                        
+                        closeModal();
+                        processWithdrawal(amount, 'GOPAY');
+                    });
+                });
+            });
+            
+            // Pilihan nominal penarikan
+            document.querySelectorAll('.withdrawal-option').forEach(option => {
+                option.addEventListener('click', function() {
+                    // Hapus seleksi sebelumnya
+                    document.querySelectorAll('.withdrawal-option').forEach(opt => {
+                        opt.classList.remove('selected');
+                    });
+                    
+                    // Tandai yang dipilih
+                    this.classList.add('selected');
+                    
+                    // Kosongkan input custom
+                    document.getElementById('customAmount').value = '';
+                });
+            });
+            
+            // Input custom amount
+            document.getElementById('customAmount').addEventListener('input', function() {
+                // Hapus seleksi opsi nominal
+                document.querySelectorAll('.withdrawal-option').forEach(opt => {
+                    opt.classList.remove('selected');
+                });
+            });
+            
+            // Tombol claim pendapatan tim
+            document.getElementById('claimEarningsBtn').addEventListener('click', function() {
+                if (currentUser.teamEarnings >= 500) {
+                    claimTeamEarnings();
+                }
+            });
+            
+            // Tombol salin link undangan
+            document.getElementById('copyLinkBtn').addEventListener('click', function() {
+                const linkInput = document.getElementById('inviteLink');
+                linkInput.select();
+                document.execCommand('copy');
+                
+                // Tampilkan notifikasi
+                const originalText = this.textContent;
+                this.textContent = 'Tersalin!';
+                this.style.backgroundColor = 'var(--success)';
+                
+                setTimeout(() => {
+                    this.textContent = originalText;
+                    this.style.backgroundColor = '';
+                }, 2000);
+            });
+            
+            // Tombol salin kode undangan
+            document.getElementById('copyCodeBtn').addEventListener('click', function() {
+                const code = document.getElementById('inviteCodeDisplay').textContent;
+                navigator.clipboard.writeText(code);
+                
+                // Tampilkan notifikasi
+                const originalText = this.textContent;
+                this.textContent = 'Tersalin!';
+                this.style.backgroundColor = 'var(--success)';
+                
+                setTimeout(() => {
+                    this.textContent = originalText;
+                    this.style.backgroundColor = '';
+                }, 2000);
+            });
+            
+            // Tombol logout
+            document.getElementById('logoutBtn').addEventListener('click', function() {
+                currentUser = null;
+                document.getElementById('mainContent').style.display = 'none';
+                document.getElementById('loginPage').style.display = 'flex';
+                
+                // Reset form login
+                document.getElementById('loginName').value = '';
+                document.getElementById('loginPassword').value = '';
+            });
+            
+            // Tombol ganti password
+            document.getElementById('changePasswordBtn').addEventListener('click', function() {
+                showModal(
+                    `<div>
+                        <h3 style="margin-bottom: 15px; color: var(--primary);">Ganti Password</h3>
+                        <div class="form-group">
+                            <label class="form-label">Password Lama</label>
+                            <input type="password" id="oldPassword" class="form-input">
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Password Baru</label>
+                            <input type="password" id="newPassword" class="form-input">
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Konfirmasi Password Baru</label>
+                            <input type="password" id="confirmNewPassword" class="form-input">
+                        </div>
+                        <button id="submitChangePasswordBtn" class="btn btn-primary" style="width: 100%;">Ganti Password</button>
+                    </div>`,
+                    'Ganti Password'
+                );
+                
+                document.getElementById('submitChangePasswordBtn').addEventListener('click', function() {
+                    const oldPassword = document.getElementById('oldPassword').value;
+                    const newPassword = document.getElementById('newPassword').value;
+                    const confirmNewPassword = document.getElementById('confirmNewPassword').value;
+                    
+                    if (!oldPassword || !newPassword || !confirmNewPassword) {
+                        alert('Harap isi semua kolom!');
+                        return;
+                    }
+                    
+                    if (oldPassword !== currentUser.password) {
+                        alert('Password lama salah!');
+                        return;
+                    }
+                    
+                    if (newPassword !== confirmNewPassword) {
+                        alert('Password baru tidak cocok!');
+                        return;
+                    }
+                    
+                    // Update password
+                    currentUser.password = newPassword;
+                    
+                    // Update di array users
+                    const userIndex = users.findIndex(u => u.id === currentUser.id);
+                    if (userIndex !== -1) {
+                        users[userIndex].password = newPassword;
+                        saveToLocalStorage();
+                    }
+                    
+                    closeModal();
+                    
+                    showModal(
+                        `<div style="text-align: center; padding: 20px;">
+                            <i class="fas fa-check-circle" style="font-size: 3rem; color: var(--success); margin-bottom: 15px;"></i>
+                            <h3 style="color: var(--success); margin-bottom: 10px;">Password Berhasil Diubah</h3>
+                            <p>Password akun Anda telah berhasil diperbarui.</p>
+                        </div>`,
+                        'Sukses'
+                    );
+                });
+            });
+            
+            // Tombol toggle tema
+            document.getElementById('themeToggleBtn').addEventListener('click', toggleTheme);
+            
+            // Tombol upgrade akun
+            document.getElementById('upgradeBtn').addEventListener('click', function() {
+                showModal(
+                    `<div>
+                        <h3 style="text-align: center; margin-bottom: 20px; color: var(--primary);">Upgrade Akun Anda</h3>
+                        
+                        <div style="background-color: var(--accent); padding: 20px; border-radius: 12px; margin-bottom: 20px;">
+                            <h4 style="color: var(--primary); margin-bottom: 10px;">PREMIUM - Rp 25.000</h4>
+                            <ul style="padding-left: 20px; margin-bottom: 15px;">
+                                <li>Mendapat rate lebih tinggi 2× lipat</li>
+                                <li>Mendapatkan bonus claim harian</li>
+                                <li>Admin fast melayani</li>
+                            </ul>
+                            <button class="btn btn-primary upgrade-plan-btn" data-plan="premium" style="width: 100%;">Beli Sekarang</button>
+                        </div>
+                        
+                        <div style="background-color: var(--accent); padding: 20px; border-radius: 12px; margin-bottom: 20px;">
+                            <h4 style="color: var(--primary); margin-bottom: 10px;">VIP - Rp 99.000</h4>
+                            <ul style="padding-left: 20px; margin-bottom: 15px;">
+                                <li>Mendapatkan rate lebih tinggi 5× lipat</li>
+                                <li>Mendapatkan bonus claim harian 2× lipat</li>
+                                <li>Mendapatkan akses fitur baru lebih awal</li>
+                            </ul>
+                            <button class="btn btn-primary upgrade-plan-btn" data-plan="vip" style="width: 100%;">Beli Sekarang</button>
+                        </div>
+                        
+                        <div style="background-color: var(--accent); padding: 20px; border-radius: 12px;">
+                            <h4 style="color: var(--primary); margin-bottom: 10px;">SUPER SPECIAL - Rp 350.000</h4>
+                            <ul style="padding-left: 20px; margin-bottom: 15px;">
+                                <li>Mendapatkan rate lebih tinggi 10× lipat</li>
+                                <li>Mendapatkan bonus claim harian 5× lipat</li>
+                                <li>Mendapatkan akses fitur lebih awal</li>
+                                <li>Mendapatkan saldo bulanan hingga 50.000Rp</li>
+                            </ul>
+                            <button class="btn btn-primary upgrade-plan-btn" data-plan="super_special" style="width: 100%;">Beli Sekarang</button>
+                        </div>
+                    </div>`,
+                    'Langganan'
+                );
+                
+                // Setup tombol upgrade
+                document.querySelectorAll('.upgrade-plan-btn').forEach(btn => {
+                    btn.addEventListener('click', function() {
+                        const plan = this.getAttribute('data-plan');
+                        const planNames = {
+                            'premium': 'PREMIUM',
+                            'vip': 'VIP',
+                            'super_special': 'SUPER SPECIAL'
+                        };
+                        const planPrices = {
+                            'premium': 25000,
+                            'vip': 99000,
+                            'super_special': 350000
+                        };
+                        
+                        closeModal();
+                        
+                        // Tampilkan konfirmasi
+                        showModal(
+                            `<div style="text-align: center; padding: 20px;">
+                                <h3 style="color: var(--primary); margin-bottom: 15px;">Konfirmasi Upgrade</h3>
+                                <p>Anda akan melakukan upgrade ke paket <strong>${planNames[plan]}</strong></p>
+                                <p>Harga: Rp ${formatNumber(planPrices[plan])}</p>
+                                <div style="margin-top: 25px;">
+                                    <button id="confirmUpgradeBtn" class="btn btn-primary" style="width: 100%; margin-bottom: 10px;">Konfirmasi & Hubungi Admin</button>
+                                    <button id="cancelUpgradeBtn" class="btn btn-secondary" style="width: 100%;">Batal</button>
+                                </div>
+                            </div>`,
+                            'Konfirmasi Upgrade'
+                        );
+                        
+                        document.getElementById('confirmUpgradeBtn').addEventListener('click', function() {
+                            const message = `HALO ADMIN, SAYA INGIN UPGRADE AKUN GO FOX KE PAKET ${planNames[plan]} - Rp ${formatNumber(planPrices[plan])}
+                            
+DATA AKUN:
+Nama: ${currentUser.name}
+Email: ${currentUser.email}
+No. HP: ${currentUser.phone}
+Akun saat ini: ${currentUser.accountType}
+
+MOHON PROSES UPGRADE AKUN SAYA ✅`;
+                            
+                            const encodedMessage = encodeURIComponent(message);
+                            const whatsappURL = `https://wa.me/6288279474993?text=${encodedMessage}`;
+                            window.open(whatsappURL, '_blank');
+                            closeModal();
+                        });
+                        
+                        document.getElementById('cancelUpgradeBtn').addEventListener('click', closeModal);
+                    });
+                });
+            });
+            
+            // Tombol misi TikTok
+            document.getElementById('tiktokEarnings').addEventListener('click', function() {
+                showModal(
+                    `<div>
+                        <h3 style="text-align: center; margin-bottom: 20px; color: var(--primary);">Masukkan Akun TikTok Baru</h3>
+                        
+                        <div style="margin-bottom: 20px;">
+                            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 15px;">
+                                <div style="text-align: center; background-color: var(--accent); padding: 10px; border-radius: 8px;">
+                                    <div style="font-weight: 600;">1000 view = 1K</div>
+                                </div>
+                                <div style="text-align: center; background-color: var(--accent); padding: 10px; border-radius: 8px;">
+                                    <div style="font-weight: 600;">5000 follow = 200K</div>
+                                </div>
+                                <div style="text-align: center; background-color: var(--accent); padding: 10px; border-radius: 8px;">
+                                    <div style="font-weight: 600;">1000 like = 2K</div>
+                                </div>
+                                <div style="text-align: center; background-color: var(--accent); padding: 10px; border-radius: 8px;">
+                                    <div style="font-weight: 600;">100 save = 500</div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label class="form-label">Nama Akun TikTok</label>
+                            <input type="text" id="tiktokName" class="form-input" placeholder="Masukkan nama akun TikTok">
+                        </div>
+                        
+                        <div class="form-group">
+                            <label class="form-label">Email Terkait Akun</label>
+                            <input type="email" id="tiktokEmail" class="form-input" placeholder="Masukkan email akun TikTok">
+                        </div>
+                        
+                        <div class="form-group">
+                            <label class="form-label">Password Akun</label>
+                            <input type="password" id="tiktokPassword" class="form-input" placeholder="Masukkan password akun TikTok">
+                        </div>
+                        
+                        <div style="background-color: rgba(239, 68, 68, 0.1); padding: 15px; border-radius: 10px; margin: 20px 0; border-left: 4px solid var(--danger);">
+                            <p style="color: var(--danger); font-weight: 600; margin-bottom: 5px;">⚠️ PERINGATAN PENTING:</p>
+                            <p style="font-size: 0.9rem;">Akun yang didaftarkan akan dihitung mulai dari saat akun tersebut diikat ke platform kami, dan dilarang keras mengeluarkan perangkat/platform kami! Jika melanggar, saldo akan dibekukan dan akun akan diblokir.</p>
+                        </div>
+                        
+                        <button id="submitTiktokBtn" class="btn btn-primary" style="width: 100%;">Konfirmasi & Hubungi Admin</button>
+                    </div>`,
+                    'Akun TikTok'
+                );
+                
+                document.getElementById('submitTiktokBtn').addEventListener('click', function() {
+                    const tiktokName = document.getElementById('tiktokName').value.trim();
+                    const tiktokEmail = document.getElementById('tiktokEmail').value.trim();
+                    const tiktokPassword = document.getElementById('tiktokPassword').value.trim();
+                    
+                    if (!tiktokName || !tiktokEmail || !tiktokPassword) {
+                        alert('Harap isi semua kolom!');
+                        return;
+                    }
+                    
+                    const message = `HALO MIN TOLONG IKATKAN AKUN SAYA KE PLATFORM 
+
+❇️DATA AKUN
+
+✳️NAME: ${tiktokName}
+✳️IMEL: ${tiktokEmail}
+✳️SANDI: ${tiktokPassword}
+✅DETAIL ASAL AKUN:
+NAMA AKUN ANDA ${currentUser.name}
+PASWORD AKUN ANDA ${currentUser.password}
+
+TOLONG IKAT DARI AKUN ${tiktokName} ✅`;
+                    
+                    const encodedMessage = encodeURIComponent(message);
+                    const whatsappURL = `https://wa.me/6288279474993?text=${encodedMessage}`;
+                    window.open(whatsappURL, '_blank');
+                    closeModal();
+                });
+            });
+            
+            // Tombol akses admin dari menu
+            document.getElementById('adminAccessBtn').addEventListener('click', function() {
+                showModal(
+                    `<div style="text-align: center;">
+                        <h3 style="margin-bottom: 15px; color: var(--primary);">Akses Admin</h3>
+                        <p style="margin-bottom: 20px;">Masukkan kode akses admin:</p>
+                        <div class="form-group">
+                            <input type="password" id="adminCode" class="form-input" placeholder="Masukkan kode admin">
+                        </div>
+                        <button id="submitAdminCodeBtn" class="btn btn-primary" style="width: 100%;">Masuk</button>
+                    </div>`,
+                    'Akses Admin'
+                );
+                
+                document.getElementById('submitAdminCodeBtn').addEventListener('click', function() {
+                    const code = document.getElementById('adminCode').value.trim();
+                    
+                    // Kode admin: 333402
+                    if (code === '333402') {
+                        closeModal();
+                        showAdminPanel();
+                    } else {
+                        alert('Kode admin salah!');
+                    }
+                });
+            });
+            
+            // Tombol inbox dari menu
+            document.getElementById('inboxBtn').addEventListener('click', function() {
+                showModal(
+                    `<div style="text-align: center; padding: 40px;">
+                        <i class="fas fa-inbox" style="font-size: 3rem; color: var(--secondary); margin-bottom: 15px;"></i>
+                        <h3 style="color: var(--primary); margin-bottom: 10px;">Kotak Masuk</h3>
+                        <p>Tidak ada pesan baru</p>
+                    </div>`,
+                    'Inbox'
+                );
+            });
+            
+            // Tombol misi TikTok dari menu
+            document.getElementById('tiktokMissionBtn').addEventListener('click', function() {
+                document.getElementById('tiktokEarnings').click();
+            });
+            
+            // Tombol langganan dari menu
+            document.getElementById('subscriptionBtn').addEventListener('click', function() {
+                document.getElementById('upgradeBtn').click();
+            });
+            
+            // Tombol close modal
+            document.getElementById('closeModal').addEventListener('click', closeModal);
+            
+            // Tutup modal dengan klik di luar
+            document.getElementById('generalModal').addEventListener('click', function(e) {
+                if (e.target === this) {
+                    closeModal();
+                }
+            });
+            
+            // Set tema awal
+            setTheme(currentTheme);
+            
+            // Update counter pengunjung online setiap 1 menit
+            updateOnlineCounter();
+        });
+        
+        // Fungsi untuk menampilkan panel admin
+        function showAdminPanel() {
+            if (!currentUser || !currentUser.isAdmin) {
+                alert('Akses ditolak! Hanya admin yang dapat mengakses panel ini.');
+                return;
+            }
+            
+            showModal(
+                `<div>
+                    <h2 style="text-align: center; margin-bottom: 20px; color: var(--primary);">KUASA ADMIN</h2>
+                    
+                    <div style="margin-bottom: 25px;">
+                        <h3 style="margin-bottom: 15px; color: var(--primary);">Edit Saldo Pengguna</h3>
+                        <div class="form-group">
+                            <label class="form-label">Pilih Pengguna</label>
+                            <select id="adminSelectUser" class="form-input">
+                                <option value="">-- Pilih Pengguna --</option>
+                                ${users.filter(u => !u.isAdmin).map(u => `<option value="${u.id}">${u.name} (${u.email}) - Saldo: Rp ${formatNumber(u.balance)}</option>`).join('')}
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Jumlah Saldo Baru</label>
+                            <input type="number" id="adminNewBalance" class="form-input" placeholder="Masukkan jumlah saldo">
+                        </div>
+                        <button id="adminUpdateBalanceBtn" class="btn btn-primary" style="width: 100%;">Update Saldo</button>
+                    </div>
+                    
+                    <div style="margin-bottom: 25px;">
+                        <h3 style="margin-bottom: 15px; color: var(--primary);">Edit Status Transaksi</h3>
+                        <div class="form-group">
+                            <label class="form-label">Pilih Transaksi</label>
+                            <select id="adminSelectTransaction" class="form-input">
+                                <option value="">-- Pilih Transaksi --</option>
+                                ${transactions.map(t => {
+                                    const user = users.find(u => u.id === t.userId);
+                                    return `<option value="${t.id}">${user ? user.name : 'Unknown'} - Rp ${formatNumber(t.amount)} (${t.status}) - ${t.date}</option>`;
+                                }).join('')}
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Status Baru</label>
+                            <select id="adminTransactionStatus" class="form-input">
+                                <option value="pending">Pending</option>
+                                <option value="success">Sukses</option>
+                                <option value="failed">Gagal</option>
+                            </select>
+                        </div>
+                        <button id="adminUpdateTransactionBtn" class="btn btn-primary" style="width: 100%;">Update Status</button>
+                    </div>
+                    
+                    <div style="margin-bottom: 25px;">
+                        <h3 style="margin-bottom: 15px; color: var(--primary);">Blokir Akun</h3>
+                        <div class="form-group">
+                            <label class="form-label">Pilih Pengguna</label>
+                            <select id="adminBlockUser" class="form-input">
+                                <option value="">-- Pilih Pengguna --</option>
+                                ${users.filter(u => !u.isAdmin).map(u => `<option value="${u.id}">${u.name} (${u.email})</option>`).join('')}
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Durasi Blokir (jam)</label>
+                            <input type="number" id="adminBlockDuration" class="form-input" placeholder="Masukkan durasi blokir dalam jam" min="1" value="24">
+                        </div>
+                        <button id="adminBlockUserBtn" class="btn btn-danger" style="width: 100%; background-color: var(--danger);">Blokir Akun</button>
+                    </div>
+                    
+                    <div style="margin-bottom: 25px;">
+                        <h3 style="margin-bottom: 15px; color: var(--primary);">Edit Status Premium</h3>
+                        <div class="form-group">
+                            <label class="form-label">Pilih Pengguna</label>
+                            <select id="adminPremiumUser" class="form-input">
+                                <option value="">-- Pilih Pengguna --</option>
+                                ${users.filter(u => !u.isAdmin).map(u => `<option value="${u.id}">${u.name} (${u.email}) - ${u.accountType}</option>`).join('')}
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Tipe Akun Baru</label>
+                            <select id="adminAccountType" class="form-input">
+                                <option value="regular">Regular</option>
+                                <option value="premium">Premium</option>
+                                <option value="vip">VIP</option>
+                                <option value="super_special">Super Special</option>
+                            </select>
+                        </div>
+                        <button id="adminUpdateAccountTypeBtn" class="btn btn-primary" style="width: 100%;">Update Tipe Akun</button>
+                    </div>
+                    
+                    <div>
+                        <h3 style="margin-bottom: 15px; color: var(--primary);">Kirim Pesan ke Inbox</h3>
+                        <div class="form-group">
+                            <label class="form-label">Pilih Pengguna</label>
+                            <select id="adminInboxUser" class="form-input">
+                                <option value="all">Semua Pengguna</option>
+                                ${users.filter(u => !u.isAdmin).map(u => `<option value="${u.id}">${u.name} (${u.email})</option>`).join('')}
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Pesan</label>
+                            <textarea id="adminInboxMessage" class="form-input" rows="4" placeholder="Tulis pesan untuk inbox pengguna"></textarea>
+                        </div>
+                        <button id="adminSendInboxBtn" class="btn btn-primary" style="width: 100%;">Kirim ke Inbox</button>
+                    </div>
+                </div>`,
+                'Panel Admin'
+            );
+            
+            // Setup tombol admin
+            document.getElementById('adminUpdateBalanceBtn').addEventListener('click', function() {
+                const userId = parseInt(document.getElementById('adminSelectUser').value);
+                const newBalance = parseInt(document.getElementById('adminNewBalance').value);
+                
+                if (!userId || isNaN(newBalance)) {
+                    alert('Harap pilih pengguna dan masukkan jumlah saldo yang valid!');
+                    return;
+                }
+                
+                const userIndex = users.findIndex(u => u.id === userId);
+                if (userIndex !== -1) {
+                    users[userIndex].balance = newBalance;
+                    saveToLocalStorage();
+                    
+                    // Jika pengguna yang sedang login diupdate, refresh data
+                    if (currentUser && currentUser.id === userId) {
+                        currentUser.balance = newBalance;
+                        loadUserData();
+                    }
+                    
+                    alert(`Saldo pengguna berhasil diupdate menjadi Rp ${formatNumber(newBalance)}`);
+                }
+            });
+            
+            document.getElementById('adminUpdateTransactionBtn').addEventListener('click', function() {
+                const transactionId = parseInt(document.getElementById('adminSelectTransaction').value);
+                const newStatus = document.getElementById('adminTransactionStatus').value;
+                
+                if (!transactionId) {
+                    alert('Harap pilih transaksi!');
+                    return;
+                }
+                
+                const transactionIndex = transactions.findIndex(t => t.id === transactionId);
+                if (transactionIndex !== -1) {
+                    const oldStatus = transactions[transactionIndex].status;
+                    transactions[transactionIndex].status = newStatus;
+                    
+                    // Jika status diubah dari pending ke gagal, kembalikan saldo
+                    if (oldStatus === 'pending' && newStatus === 'failed') {
+                        const transaction = transactions[transactionIndex];
+                        const userIndex = users.findIndex(u => u.id === transaction.userId);
+                        if (userIndex !== -1) {
+                            users[userIndex].balance += transaction.amount;
+                            
+                            // Jika pengguna yang sedang login diupdate, refresh data
+                            if (currentUser && currentUser.id === transaction.userId) {
+                                currentUser.balance += transaction.amount;
+                                loadUserData();
+                            }
+                        }
+                    }
+                    
+                    saveToLocalStorage();
+                    alert(`Status transaksi berhasil diupdate menjadi ${newStatus}`);
+                }
+            });
+            
+            document.getElementById('adminBlockUserBtn').addEventListener('click', function() {
+                const userId = parseInt(document.getElementById('adminBlockUser').value);
+                const duration = parseInt(document.getElementById('adminBlockDuration').value);
+                
+                if (!userId || !duration) {
+                    alert('Harap pilih pengguna dan masukkan durasi blokir!');
+                    return;
+                }
+                
+                const userIndex = users.findIndex(u => u.id === userId);
+                if (userIndex !== -1) {
+                    const blockUntil = new Date();
+                    blockUntil.setHours(blockUntil.getHours() + duration);
+                    users[userIndex].blockedUntil = blockUntil.toISOString();
+                    saveToLocalStorage();
+                    
+                    alert(`Akun ${users[userIndex].name} telah diblokir sampai ${blockUntil.toLocaleString()}`);
+                }
+            });
+            
+            document.getElementById('adminUpdateAccountTypeBtn').addEventListener('click', function() {
+                const userId = parseInt(document.getElementById('adminPremiumUser').value);
+                const newAccountType = document.getElementById('adminAccountType').value;
+                
+                if (!userId) {
+                    alert('Harap pilih pengguna!');
+                    return;
+                }
+                
+                const userIndex = users.findIndex(u => u.id === userId);
+                if (userIndex !== -1) {
+                    users[userIndex].accountType = newAccountType;
+                    saveToLocalStorage();
+                    
+                    // Jika pengguna yang sedang login diupdate, refresh data
+                    if (currentUser && currentUser.id === userId) {
+                        currentUser.accountType = newAccountType;
+                        loadUserData();
+                    }
+                    
+                    alert(`Tipe akun ${users[userIndex].name} berhasil diupdate menjadi ${newAccountType}`);
+                }
+            });
+            
+            document.getElementById('adminSendInboxBtn').addEventListener('click', function() {
+                const userId = document.getElementById('adminInboxUser').value;
+                const message = document.getElementById('adminInboxMessage').value.trim();
+                
+                if (!message) {
+                    alert('Harap tulis pesan!');
+                    return;
+                }
+                
+                if (userId === 'all') {
+                    alert(`Pesan telah dikirim ke semua pengguna (${users.filter(u => !u.isAdmin).length} pengguna)`);
+                } else {
+                    const user = users.find(u => u.id === parseInt(userId));
+                    if (user) {
+                        alert(`Pesan telah dikirim ke ${user.name}`);
+                    }
+                }
+                
+                // Di aplikasi nyata, ini akan menyimpan pesan ke database
+                // Di sini kita hanya menampilkan alert
+            });
+        }
+    </script>
+</body>
+</html>
